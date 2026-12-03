@@ -332,7 +332,7 @@ class EscapeGame(ChamberScene, ShowBase):
         panel = self._make_overlay("DU BIST ENTKOMMEN")
         OnscreenText(
             parent=panel,
-            text="Die Kristallkammer ist gemeistert.",
+            text="Du hast alle Räume gemeistert.",
             pos=(0, 0.12),
             scale=0.05,
             align=TextNode.ACenter,
@@ -397,8 +397,14 @@ class EscapeGame(ChamberScene, ShowBase):
             if not self.unlocked:
                 self._show_status("Die Tür ist verschlossen. Finde den Hinweis.", 3)
                 return
-            self.level_index += 1
-            self._set_mode("victory")
+            if self.level_index + 1 < len(LEVELS):
+                self.level_index += 1
+                self._load_level()
+                self._set_mode("playing")
+                self._show_status("Der Irrgarten beginnt. Folge den Wandzeichen.", 3)
+            else:
+                self.level_index += 1
+                self._set_mode("victory")
 
     def _handle_escape(self) -> None:
         if self.mode == "playing":
@@ -455,6 +461,7 @@ class EscapeGame(ChamberScene, ShowBase):
 
         self.camera.setPos(self.player_x, self.player_y, 1.65)
         self.camera.setHpr(self.yaw, self.pitch, 0)
+        self._update_player_flashlight()
         nearest: tuple[str, float] | None = None
         for kind, x, y in self.targets:
             distance = hypot(self.player_x - x, self.player_y - y)

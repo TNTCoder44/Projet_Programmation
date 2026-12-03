@@ -26,9 +26,10 @@ Das Spiel startet in einem festen Fenster mit 1280 × 800 Pixeln.
   löscht eine Ziffer
 - **Esc** pausiert das Spiel bzw. schließt Hinweis oder Schloss
 
-Der aktuelle Prototyp enthält einen vollständig spielbaren Raum mit Hinweis,
-Zahlenschloss und Ausgangstür. Nach dem Öffnen des Tors erscheint der
-Abschlussbildschirm; weitere Level können später ergänzt werden.
+Der Prototyp enthält die Kristallkammer mit Hinweis und Zahlenschloss sowie ein
+zweites, verzweigtes Ruinenlabyrinth mit Kristallnischen und Wanddekorationen.
+Beide Räume haben einen eigenen Ausgang; nach dem Labyrinth folgt der
+Abschlussbildschirm.
 
 ## Grafik und Performance
 

@@ -21,4 +21,11 @@ LEVELS = (
         "Lies die Farben in dieser Reihenfolge.",
         description="Finde den Hinweis und öffne das Zahlenschloss.",
     ),
+    Level(
+        name="Der vergessene Irrgarten",
+        accent=(94, 210, 170),
+        code="",
+        clue="Die grünen Wandzeichen weisen den Weg aus dem Labyrinth.",
+        description="Finde durch die Ruinen den Weg zum Ausgang.",
+    ),
 )
