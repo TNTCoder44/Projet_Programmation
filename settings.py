@@ -28,4 +28,11 @@ LEVELS = (
         clue="Die grünen Wandzeichen weisen den Weg aus dem Labyrinth.",
         description="Finde durch die Ruinen den Weg zum Ausgang.",
     ),
+    Level(
+        name="Das Echo-Labyrinth",
+        accent=(160, 112, 224),
+        code="",
+        clue="",
+        description="Finde den Ausgang im verschlungenen Kristallnetz.",
+    ),
 )

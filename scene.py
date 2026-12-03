@@ -15,6 +15,7 @@ from panda3d.core import (
     Material,
     PerspectiveLens,
     PNMImage,
+    PointLight,
     Spotlight,
     Texture,
     TextureStage,
@@ -146,7 +147,7 @@ class ChamberScene:
         self.maze_route: tuple[tuple[int, int], ...] = ()
 
     def _create_chamber_lighting(self) -> None:
-        maze_lighting = self.level_index == 1
+        maze_lighting = self.level_index >= 1
         ambient = AmbientLight("chamber-fill")
         ambient.setColor(
             (0.09, 0.1, 0.11, 1) if maze_lighting else (0.06, 0.07, 0.09, 1)
@@ -308,7 +309,7 @@ class ChamberScene:
         accent = self._rgb(level.accent)
         self.level_root = self.render.attachNewNode(f"room-{self.level_index + 1}")
         self._create_chamber_lighting()
-        self.unlocked = self.level_index == 1
+        self.unlocked = self.level_index > 0
         self.entered_code = ""
         self.player_x, self.player_y = 0.0, -4.4
         self.yaw, self.pitch = 0.0, 0.0
@@ -366,8 +367,16 @@ class ChamberScene:
             emissive=True,
         )
 
-        if self.level_index == 1:
-            self._build_maze_level(accent)
+        if self.level_index >= 1:
+            if self.level_index == 1:
+                self._build_maze_level(accent, rows=5, seed=37)
+            else:
+                self._build_maze_level(
+                    accent,
+                    rows=8,
+                    seed=51,
+                    extra_passages=4,
+                )
             return
 
         for side in (-1, 1):
@@ -542,14 +551,21 @@ class ChamberScene:
             ("exit", 0.0, 4.55),
         ]
 
-    def _build_maze_level(self, accent: tuple[float, float, float, float]) -> None:
-        rows = columns = 5
-        cell_size = 2.0
-        start = (0, 2)
+    def _build_maze_level(
+        self,
+        accent: tuple[float, float, float, float],
+        *,
+        rows: int,
+        seed: int,
+        extra_passages: int = 0,
+    ) -> None:
+        columns = rows
+        cell_size = 10 / rows
+        start = (0, columns // 2)
         visited = {start}
         passages: set[frozenset[tuple[int, int]]] = set()
         stack = [start]
-        rng = Random(37)
+        rng = Random(seed)
 
         while stack:
             row, column = stack[-1]
@@ -573,6 +589,22 @@ class ChamberScene:
             passages.add(frozenset((stack[-1], next_cell)))
             visited.add(next_cell)
             stack.append(next_cell)
+
+        candidate_passages = [
+            frozenset(((row, column), (row, column + 1)))
+            for row in range(rows)
+            for column in range(columns - 1)
+        ]
+        candidate_passages.extend(
+            frozenset(((row, column), (row + 1, column)))
+            for row in range(rows - 1)
+            for column in range(columns)
+        )
+        candidate_passages = [
+            edge for edge in candidate_passages if edge not in passages
+        ]
+        rng.shuffle(candidate_passages)
+        passages.update(candidate_passages[:extra_passages])
 
         self.maze_wall_rects = []
         self.maze_passages = passages
@@ -609,34 +641,36 @@ class ChamberScene:
             add_wall(center_x, 5.0, 3.9, wall_thickness)
 
         for row in range(rows):
-            center_y = -4.0 + row * cell_size
+            center_y = -5 + (row + 0.5) * cell_size
             for column in range(columns - 1):
                 edge = frozenset(((row, column), (row, column + 1)))
                 if edge not in passages:
-                    add_wall(-3.0 + column * cell_size, center_y, wall_thickness, cell_size)
+                    wall_x = -5 + (column + 1) * cell_size
+                    add_wall(wall_x, center_y, wall_thickness, cell_size)
 
         for row in range(rows - 1):
-            center_y = -3.0 + row * cell_size
+            wall_y = -5 + (row + 1) * cell_size
             for column in range(columns):
                 edge = frozenset(((row, column), (row + 1, column)))
                 if edge not in passages:
-                    add_wall(-4.0 + column * cell_size, center_y, cell_size, wall_thickness)
+                    center_x = -5 + (column + 0.5) * cell_size
+                    add_wall(center_x, wall_y, cell_size, wall_thickness)
 
         neighbors_by_cell: dict[tuple[int, int], list[tuple[int, int]]] = {
             (row, column): [] for row in range(rows) for column in range(columns)
         }
-        for passage in passages:
-            first, second = tuple(passage)
+        for passage in sorted(passages, key=lambda edge: tuple(sorted(edge))):
+            first, second = sorted(passage)
             neighbors_by_cell[first].append(second)
             neighbors_by_cell[second].append(first)
 
-        goal = (rows - 1, 2)
+        goal = (rows - 1, columns // 2)
         parents = {start: None}
         queue = [start]
         for cell in queue:
             if cell == goal:
                 break
-            for neighbor in neighbors_by_cell[cell]:
+            for neighbor in sorted(neighbors_by_cell[cell]):
                 if neighbor not in parents:
                     parents[neighbor] = cell
                     queue.append(neighbor)
@@ -659,16 +693,23 @@ class ChamberScene:
         self.camera.setHpr(self.yaw, 0, 0)
         self._update_player_flashlight()
 
-        for row, column in route[2:-1:3]:
-            center_x = -4.0 + column * cell_size
-            center_y = -4.0 + row * cell_size
-            self._box(
-                self.level_root,
-                (center_x, center_y, 0.025),
-                (0.38, 0.38, 0.035),
-                accent,
-                material="glow",
+        def cell_center(row: int, column: int) -> tuple[float, float]:
+            return (
+                -5 + (column + 0.5) * cell_size,
+                -5 + (row + 0.5) * cell_size,
             )
+
+        if rows == 5:
+            for row, column in route[2:-1:3]:
+                center_x, center_y = cell_center(row, column)
+                marker_size = min(0.38, cell_size * 0.19)
+                self._box(
+                    self.level_root,
+                    (center_x, center_y, 0.025),
+                    (marker_size, marker_size, 0.035),
+                    accent,
+                    material="glow",
+                )
 
         crystal_colors = (
             (0.3, 0.82, 0.72, 1),
@@ -680,45 +721,86 @@ class ChamberScene:
             for cell, neighbors in neighbors_by_cell.items()
             if len(neighbors) == 1 and cell not in {start, goal}
         ]
+        light_count = min(4, len(dead_ends))
+        lighted_dead_ends = (
+            {
+                dead_ends[index * (len(dead_ends) - 1) // (light_count - 1)]
+                for index in range(light_count)
+            }
+            if light_count > 1
+            else set(dead_ends[:1])
+        )
+        decoration_scale = 1.0 if rows == 5 else 0.5
         for index, (row, column) in enumerate(dead_ends):
-            center_x = -4.0 + column * cell_size
-            center_y = -4.0 + row * cell_size
+            center_x, center_y = cell_center(row, column)
             color = crystal_colors[index % len(crystal_colors)]
-            self.maze_obstacle_rects.append((center_x, center_y, 0.72, 0.72))
+            pedestal_size = 0.72 * decoration_scale
+            crystal_scale = 0.42 * decoration_scale
+            self.maze_obstacle_rects.append(
+                (center_x, center_y, pedestal_size, pedestal_size)
+            )
             self._box(
                 self.level_root,
                 (center_x, center_y, 0.13),
-                (0.72, 0.72, 0.26),
+                (pedestal_size, pedestal_size, 0.26 * decoration_scale),
                 (0.23, 0.3, 0.34, 1),
                 material="metal",
             )
             self._crystal(
                 self.level_root,
-                (center_x, center_y, 0.26),
-                0.42,
+                (center_x, center_y, 0.26 * decoration_scale),
+                crystal_scale,
                 color,
             )
             self._crystal(
                 self.level_root,
-                (center_x - 0.27, center_y - 0.08, 0.27),
-                0.2,
+                (
+                    center_x - 0.27 * decoration_scale,
+                    center_y - 0.08 * decoration_scale,
+                    0.27 * decoration_scale,
+                ),
+                0.2 * decoration_scale,
                 accent,
             )
+            if (row, column) in lighted_dead_ends:
+                crystal_light = PointLight(f"maze-crystal-light-{index}")
+                crystal_light.setColor(
+                    (color[0] * 0.16, color[1] * 0.16, color[2] * 0.16, 1)
+                )
+                crystal_light.setAttenuation(Vec3(1, 0.16, 0.08))
+                crystal_light_path = self.level_root.attachNewNode(crystal_light)
+                crystal_light_path.setPos(
+                    center_x,
+                    center_y,
+                    0.45 * decoration_scale + 0.2,
+                )
+                self.level_root.setLight(crystal_light_path)
 
-        for row, column in route[1:-1:4]:
-            center_x = -4.0 + column * cell_size
-            center_y = -4.0 + row * cell_size
+        if rows == 5:
+            sign_cells = route[1:-1:4]
+        else:
+            route_cells = set(route)
+            sign_cells = [
+                (row, column)
+                for row in range(rows)
+                for column in range(columns)
+                if (row, column) not in route_cells
+            ]
+            rng.shuffle(sign_cells)
+            sign_cells = sign_cells[:8]
+        for row, column in sign_cells:
+            center_x, center_y = cell_center(row, column)
             self._box(
                 self.level_root,
                 (center_x, center_y, 3.1),
-                (0.62, 0.28, 1.05),
+                (min(0.62, cell_size * 0.48), 0.28, 1.05),
                 (0.22, 0.32, 0.32, 1),
                 material="stone",
             )
             self._box(
                 self.level_root,
                 (center_x, center_y - 0.16, 3.05),
-                (0.34, 0.05, 0.68),
+                (min(0.34, cell_size * 0.26), 0.05, 0.68),
                 accent,
                 material="gold",
             )
@@ -741,7 +823,7 @@ class ChamberScene:
         self.targets = [("exit", 0.0, 4.55)]
 
     def _blocked(self, x: float, y: float) -> bool:
-        if self.level_index == 1:
+        if self.level_index >= 1:
             if abs(x) > 5.35 or y < -5.35 or y > 5.35:
                 return True
             player_radius = 0.34

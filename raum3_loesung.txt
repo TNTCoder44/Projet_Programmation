@@ -1,0 +1,20 @@
+Loesung fuer Raum 3: Das Echo-Labyrinth
+
+Start: Zeile 1, Spalte 5 (Eingang im Sueden)
+Ziel:  Zeile 8, Spalte 5 (Ausgang im Norden)
+
+Koordinaten: Die Zeilen laufen vom Eingang nach Norden. Die Spalten laufen
+von Westen nach Osten.
+
+Weg als Richtungen:
+W W W N N N N N E N N E S E S S W W S E S W S E E E N E N N W N N N W
+
+Weg als Felder (Zeile, Spalte):
+(1,5) -> (1,4) -> (1,3) -> (1,2) -> (2,2) -> (3,2) -> (4,2) ->
+(5,2) -> (6,2) -> (6,3) -> (7,3) -> (8,3) -> (8,4) -> (7,4) ->
+(7,5) -> (6,5) -> (5,5) -> (5,4) -> (5,3) -> (4,3) -> (4,4) ->
+(3,4) -> (3,3) -> (2,3) -> (2,4) -> (2,5) -> (2,6) -> (3,6) ->
+(3,7) -> (4,7) -> (5,7) -> (5,6) -> (6,6) -> (7,6) -> (8,6) ->
+(8,5)
+
+Richtungen: N = Norden, S = Sueden, E = Osten, W = Westen.

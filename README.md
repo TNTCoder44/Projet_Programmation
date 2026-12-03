@@ -26,10 +26,11 @@ Das Spiel startet in einem festen Fenster mit 1280 × 800 Pixeln.
   löscht eine Ziffer
 - **Esc** pausiert das Spiel bzw. schließt Hinweis oder Schloss
 
-Der Prototyp enthält die Kristallkammer mit Hinweis und Zahlenschloss sowie ein
-zweites, verzweigtes Ruinenlabyrinth mit Kristallnischen und Wanddekorationen.
-Beide Räume haben einen eigenen Ausgang; nach dem Labyrinth folgt der
-Abschlussbildschirm.
+Der Prototyp enthält die Kristallkammer mit Hinweis und Zahlenschloss, ein
+verzweigtes Ruinenlabyrinth und ein größeres 8×8-Kristalllabyrinth mit
+zusätzlichen Verbindungen. Kristallnischen geben schwaches farbiges Licht ab.
+Jeder Raum hat einen eigenen Ausgang. Die separate Spoiler-Datei
+`raum3_loesung.txt` enthält den Lösungsweg für Raum 3.
 
 ## Grafik und Performance
 
