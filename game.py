@@ -270,7 +270,7 @@ class EscapeGame(ChamberScene, ShowBase):
         self._make_button(panel, "Hauptmenü / Menu principal", 0, -0.13, self.return_to_menu)
 
     def _show_clue(self) -> None:
-        panel = self._make_overlay("HINWEIS / REMARQUE")
+        panel = self._make_overlay("HINWEIS / INDICE")
         OnscreenText(
             parent=panel,
             text=fill(LEVELS[self.level_index].clue, width=38),

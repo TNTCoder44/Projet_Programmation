@@ -18,7 +18,7 @@ LEVELS = (
         accent=(80, 205, 230),
         code="371",
         clue="Drei Kristalle tragen Zahlen: Blau die 3, Rot die 7, Gold die 1. "
-        "Lire les couleurs dans cet ordre.",
+        "Lire les nombres dans cet ordre.",
         description="Trouve l'indice et ouvre le cadenas à code.",
     ),
     Level(
