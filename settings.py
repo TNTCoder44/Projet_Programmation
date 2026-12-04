@@ -16,9 +16,9 @@ LEVELS = (
     Level(
         name="Die Kristallkammer",
         accent=(80, 205, 230),
-        code="371",
-        clue="Drei Kristalle tragen Zahlen: Blau die 3, Rot die 7, Gold die 1. "
-        "Lire les nombres dans cet ordre.",
+        code="713",
+        clue="Drei Kristalle tragen Zahlen: Rot die 1, Blau die 7, Gold die 3. "
+        "Lire les nombres dans l'ordre des couleurs gauche à droite.",
         description="Trouve l'indice et ouvre le cadenas à code.",
     ),
     Level(

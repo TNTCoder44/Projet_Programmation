@@ -437,7 +437,7 @@ class EscapeGame(ChamberScene, ShowBase):
         self.fps_frames += 1
         if self.fps_elapsed >= 0.5:
             fps = self.fps_frames / self.fps_elapsed
-            self.fps_text.setText(f"{fps:.0f} FPS")
+            self.fps_text.setText(f"{fps:.0f} FPS\n Time: {int(time.time() - self._start)} s")
             self.fps_elapsed = 0
             self.fps_frames = 0
 
