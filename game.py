@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from math import cos, hypot, radians, sin
 from textwrap import fill
+import time
+
 
 from direct.gui import DirectGuiGlobals as DGG
 from direct.gui.DirectGui import DirectButton, DirectFrame
@@ -33,6 +35,10 @@ class EscapeGame(ChamberScene, ShowBase):
         self.stone_texture = self._create_stone_texture()
         self.crystal_geom = self._create_crystal_geometry()
         self._create_player_flashlight()
+
+        self._start = 0.0
+        self._pause = False
+        self._pauseTimer = 0.0
 
         self.mode = "menu"
         self.level_index = 0
@@ -173,6 +179,10 @@ class EscapeGame(ChamberScene, ShowBase):
         self._set_mouse_capture(playing)
         self._set_flashlight_enabled(self.level_root is not None and mode != "menu")
 
+        if playing and self._pause:
+            self._pause = False
+            self._start += time.time() - self._pauseTimer
+
         if mode == "menu":
             self._show_menu()
         elif mode == "controls":
@@ -266,6 +276,8 @@ class EscapeGame(ChamberScene, ShowBase):
 
     def _show_pause(self) -> None:
         panel = self._make_overlay("PAUSE")
+        self._pause = True
+        self._pauseTimer = time.time()
         self._make_button(panel, "Weiterspielen / Continuer à jouer", 0, 0.02, lambda: self._set_mode("playing"))
         self._make_button(panel, "Hauptmenü / Menu principal", 0, -0.13, self.return_to_menu)
 
@@ -332,7 +344,7 @@ class EscapeGame(ChamberScene, ShowBase):
         panel = self._make_overlay("DU BIST ENTKOMMEN")
         OnscreenText(
             parent=panel,
-            text="Tu as surmonté toutes les salles.",
+            text="Tu as surmonté toutes les salles.\n Time: {:.1f} secondes".format(time.time() - self._start),
             pos=(0, 0.12),
             scale=0.05,
             align=TextNode.ACenter,
@@ -345,10 +357,13 @@ class EscapeGame(ChamberScene, ShowBase):
         self.level_index = 0
         self._load_level()
         self._set_mode("playing")
+        self._start = time.time()
 
     def return_to_menu(self) -> None:
+        self._start = 0.0
         self._clear_level()
         self._set_mode("menu")
+        self._start = 0.0
 
     def _append_digit(self, digit: str) -> None:
         if self.mode != "keypad" or len(self.entered_code) >= 3:
