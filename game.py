@@ -19,7 +19,7 @@ class EscapeGame(ChamberScene, ShowBase):
         loadPrcFileData("", "win-size 1280 800")
         super().__init__(windowType="onscreen")
         window_properties = WindowProperties()
-        window_properties.setTitle("Die Kristallkammer")
+        window_properties.setTitle("Die letzte Tür")
         window_properties.setFixedSize(True)
         self.win.requestProperties(window_properties)
         self.setBackgroundColor(0.035, 0.045, 0.075, 1)
@@ -246,31 +246,31 @@ class EscapeGame(ChamberScene, ShowBase):
     def _show_menu(self) -> None:
         panel = self._make_overlay(
             "DIE LETZTE TÜR",
-            "Ein 3D-Escape-Spiel in der Kristallkammer",
+            "Un jeux d'évasion en 3D dans la chambre de cristal",
         )
-        self._make_button(panel, "Spiel starten", 0, 0.02, self.start_game)
-        self._make_button(panel, "Steuerung", 0, -0.13, lambda: self._set_mode("controls"))
-        self._make_button(panel, "Beenden", 0, -0.28, self.userExit)
+        self._make_button(panel, "Spiel starten / Lancer le jeu", 0, 0.02, self.start_game)
+        self._make_button(panel, "Steuerung / Commande", 0, -0.13, lambda: self._set_mode("controls"))
+        self._make_button(panel, "Beenden / Terminer", 0, -0.28, self.userExit)
 
     def _show_controls(self) -> None:
         panel = self._make_overlay("STEUERUNG")
         OnscreenText(
             parent=panel,
-            text="WASD  Bewegen\nMaus  Umschauen\nE  Hinweis lesen / Schloss bedienen\nEsc  Pause oder Fenster schließen",
+            text="WASD  Bewegen\nMaus   Umschauen\nE  Hinweis lesen, Schloss bedienen\nEsc  Mettre en pause ou fermer la fenêtre",
             pos=(0, 0.08),
             scale=0.047,
             align=TextNode.ACenter,
             fg=(0.78, 0.84, 0.93, 1),
         )
-        self._make_button(panel, "Zurück", 0, -0.31, lambda: self._set_mode("menu"))
+        self._make_button(panel, "Zurück / Retour", 0, -0.31, lambda: self._set_mode("menu"))
 
     def _show_pause(self) -> None:
         panel = self._make_overlay("PAUSE")
-        self._make_button(panel, "Weiterspielen", 0, 0.02, lambda: self._set_mode("playing"))
-        self._make_button(panel, "Hauptmenü", 0, -0.13, self.return_to_menu)
+        self._make_button(panel, "Weiterspielen / Continuer à jouer", 0, 0.02, lambda: self._set_mode("playing"))
+        self._make_button(panel, "Hauptmenü / Menu principal", 0, -0.13, self.return_to_menu)
 
     def _show_clue(self) -> None:
-        panel = self._make_overlay("HINWEIS")
+        panel = self._make_overlay("HINWEIS / REMARQUE")
         OnscreenText(
             parent=panel,
             text=fill(LEVELS[self.level_index].clue, width=38),
@@ -279,7 +279,7 @@ class EscapeGame(ChamberScene, ShowBase):
             align=TextNode.ACenter,
             fg=(0.8, 0.86, 0.95, 1),
         )
-        self._make_button(panel, "Weiter", 0, -0.31, lambda: self._set_mode("playing"))
+        self._make_button(panel, "Weiter / Continuer", 0, -0.31, lambda: self._set_mode("playing"))
 
     def _show_keypad(self) -> None:
         panel = self._make_overlay("ZAHLENSCHLOSS")
@@ -332,14 +332,14 @@ class EscapeGame(ChamberScene, ShowBase):
         panel = self._make_overlay("DU BIST ENTKOMMEN")
         OnscreenText(
             parent=panel,
-            text="Du hast alle Räume gemeistert.",
+            text="Tu as surmonté toutes les salles.",
             pos=(0, 0.12),
             scale=0.05,
             align=TextNode.ACenter,
             fg=(0.72, 0.91, 0.82, 1),
         )
         self._make_button(panel, "Noch einmal spielen", 0, -0.05, self.start_game)
-        self._make_button(panel, "Hauptmenü", 0, -0.20, self.return_to_menu)
+        self._make_button(panel, "Menu principal", 0, -0.20, self.return_to_menu)
 
     def start_game(self) -> None:
         self.level_index = 0
@@ -378,7 +378,7 @@ class EscapeGame(ChamberScene, ShowBase):
         else:
             self.entered_code = ""
             self.code_text.setText("···")
-            self.keypad_message.setText("Falscher Code. Versuch es erneut.")
+            self.keypad_message.setText("Falscher Code. Réessaie.")
 
     def _show_status(self, message: str, duration: float = 2.5) -> None:
         self.hud_status.setText(message)
@@ -395,13 +395,13 @@ class EscapeGame(ChamberScene, ShowBase):
             self._update_code_text()
         elif self.current_target == "exit":
             if not self.unlocked:
-                self._show_status("Die Tür ist verschlossen. Finde den Hinweis.", 3)
+                self._show_status("Die Tür ist verschlossen. Trouve l'indique.", 3)
                 return
             if self.level_index + 1 < len(LEVELS):
                 self.level_index += 1
                 self._load_level()
                 self._set_mode("playing")
-                self._show_status("Der Irrgarten beginnt. Folge den Wandzeichen.", 3)
+                self._show_status("Der Irrgarten beginnt. Suis les signes sur les murs.", 3)
             else:
                 self.level_index += 1
                 self._set_mode("victory")
@@ -469,9 +469,9 @@ class EscapeGame(ChamberScene, ShowBase):
                 nearest = (kind, distance)
         self.current_target = nearest[0] if nearest else None
         prompts = {
-            "clue": "[E] Hinweis lesen",
-            "keypad": "[E] Zahlenschloss bedienen",
-            "exit": "[E] Tür öffnen",
+            "clue": "[E] Hinweis lesen / Lire la remarque",
+            "keypad": "[E] Zahlenschloss bedienen / Utiliser la serrure à code",
+            "exit": "[E] Tür öffnen / Ouvrir la porte",
         }
         self.hud_prompt.setText(prompts.get(self.current_target, ""))
         if self.status_remaining > 0:
