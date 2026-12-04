@@ -246,7 +246,7 @@ class EscapeGame(ChamberScene, ShowBase):
     def _show_menu(self) -> None:
         panel = self._make_overlay(
             "DIE LETZTE TÜR",
-            "Un jeux d'évasion en 3D dans la chambre de cristal",
+            "Un jeux d'évasion en 3D dans la chambre de cristal\nFinde den Ausgang: Löse Rätsel und entkomme aus dem Labyrinth.",
         )
         self._make_button(panel, "Spiel starten / Lancer le jeu", 0, 0.02, self.start_game)
         self._make_button(panel, "Steuerung / Commande", 0, -0.13, lambda: self._set_mode("controls"))
