@@ -370,11 +370,11 @@ class ChamberScene:
         if self.level_index >= 1:
             if self.level_index == 1:
                 self._build_maze_level(accent, rows=5, seed=37)
-            else:
+            else: #TODO: ADJUST HERE
                 self._build_maze_level(
                     accent,
-                    rows=8,
-                    seed=51,
+                    rows=7,
+                    seed=88,
                     extra_passages=4,
                 )
             return
